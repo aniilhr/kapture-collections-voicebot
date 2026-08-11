@@ -1,0 +1,127 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "verify_customer",
+      "description": "Verifies customer identity against CRM records using the last 4 digits of PAN or Year of Birth. MUST be executed before disclosing any financial, loan, or overdue EMI details.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "4-digit numeric verification code provided by customer (last 4 digits of PAN or Year of Birth, e.g., '1234' or '1995')."
+          },
+          "verification_code": {
+            "type": "string",
+            "description": "Alias for code parameter. The 4-digit numeric verification code."
+          }
+        },
+        "required": ["code"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_promise_to_pay",
+      "description": "Logs the customer's formal commitment to pay an agreed EMI amount on a specified date.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ptp_date": {
+            "type": "string",
+            "description": "The promised payment date in ISO format YYYY-MM-DD or clear string (e.g., '2026-08-15')."
+          },
+          "ptp_amount": {
+            "type": "number",
+            "description": "The numeric monetary amount promised by customer (e.g., 8499)."
+          },
+          "payment_channel": {
+            "type": "string",
+            "description": "Optional intended payment method (e.g., 'UPI', 'NET_BANKING', 'DEBIT_CARD').",
+            "enum": ["UPI", "NET_BANKING", "DEBIT_CARD", "BRANCH", "UNKNOWN"]
+          }
+        },
+        "required": ["ptp_date", "ptp_amount"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_payment_link",
+      "description": "Triggers an instant SMS or WhatsApp notification containing a secure, personalized payment link to the customer's registered mobile number.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Channel through which payment link should be sent.",
+            "enum": ["SMS", "WHATSAPP", "BOTH"]
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "Optional target customer mobile number if updated."
+          }
+        },
+        "required": ["channel"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_to_agent",
+      "description": "Escalates or transfers call to a live human collections specialist in cases of extreme hardship, complex dispute, or high-priority request.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Clear reason for escalation (e.g., 'FINANCIAL_HARDSHIP', 'DISPUTED_DEBT', 'HUMAN_REQUEST')."
+          },
+          "priority": {
+            "type": "string",
+            "description": "Escalation queue priority level.",
+            "enum": ["HIGH", "NORMAL", "LOW"]
+          }
+        },
+        "required": ["reason"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_disposition",
+      "description": "Logs the final call disposition code and summary notes to the Kapture Finance CRM upon call conclusion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "disposition": {
+            "type": "string",
+            "description": "Final standardized call outcome disposition code.",
+            "enum": [
+              "PTP_AGREED",
+              "ALREADY_PAID",
+              "DISPUTED",
+              "HARDSHIP",
+              "WRONG_PERSON",
+              "DNC_REQUESTED",
+              "CALLBACK_REQUESTED",
+              "VERIFICATION_FAILED",
+              "ESCALATED_HUMAN",
+              "HOSTILE_TERMINATED",
+              "NO_RESPONSE"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Concise summary notes describing customer conversation context and next actions."
+          }
+        },
+        "required": ["disposition"]
+      }
+    }
+  }
+]

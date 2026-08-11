@@ -1,0 +1,47 @@
+graph TD
+    %% Telephony & Speech Layer
+    subgraph Client ["Customer & Telephony"]
+        User["Customer (PSTN / WebRTC)"]
+        Vapi["Vapi Voice Platform"]
+    end
+
+    subgraph Speech_Services ["Speech & AI Models"]
+        STT["Deepgram Nova-2 (STT)"]
+        LLM["OpenAI GPT-4o-mini (Orchestrator / LLM)"]
+        TTS["ElevenLabs / Cartesia (TTS)"]
+    end
+
+    subgraph Webhook_Server ["Mock Webhook Backend (Express)"]
+        Router["POST /webhook"]
+        StateEngine["State Machine & Guardrail Check"]
+        Tool_Verify["verify_customer"]
+        Tool_PTP["log_promise_to_pay"]
+        Tool_PayLink["send_payment_link"]
+        Tool_Escalate["escalate_to_agent"]
+        Tool_Disp["mark_disposition"]
+        DB[(Mock Customer DB: Rahul Sharma)]
+    end
+
+    %% Flow Connections
+    User <-->|Bidirectional Audio| Vapi
+    Vapi -->|Stream Audio| STT
+    STT -->|Transcript Stream| LLM
+    
+    LLM -->|System Prompt & Guardrails| StateEngine
+    
+    LLM -->|Tool Call HTTP POST| Router
+    Router --> Tool_Verify
+    Router --> Tool_PTP
+    Router --> Tool_PayLink
+    Router --> Tool_Escalate
+    Router --> Tool_Disp
+    
+    Tool_Verify <--> DB
+    Tool_PTP <--> DB
+    Tool_PayLink <--> DB
+    Tool_Escalate <--> DB
+    Tool_Disp <--> DB
+    
+    Router -->|JSON Tool Result| LLM
+    LLM -->|Synthesized Response Text| TTS
+    TTS -->|Streaming PCM Audio| Vapi

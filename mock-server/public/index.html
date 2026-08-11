@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kapture Collections — Maya Voice Console</title>
+  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Vapi Web SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@vapi-ai/web@latest/dist/env/vapi.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: #111827;
+      --bg-card-hover: #1f293d;
+      --bg-element: #1a2333;
+      --border-color: #233044;
+      --border-accent: #3b82f6;
+      
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      
+      --text-white: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+    /* Layout Wrapper */
+    .app-container {
+      display: flex;
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background-color: #0d1321;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding: 0 8px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-white);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background-color: var(--bg-element);
+      color: var(--text-white);
+    }
+
+    .nav-item.active {
+      border-left: 3px solid var(--accent-cyan);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), transparent);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .env-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-dark);
+      overflow-y: auto;
+      padding: 24px 32px;
+      gap: 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-left h1 {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .header-left p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+    .btn-success:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-red), #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-white);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-element);
+      border-color: var(--accent-blue);
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      background-color: var(--bg-element);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-accent, var(--accent-blue));
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--text-white); margin: 4px 0; }
+    .kpi-sub { font-size: 11px; color: var(--accent-cyan); }
+
+    /* Dashboard Main Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* Left Column */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Customer Card */
+    .customer-card {
+      background: var(--bg-element);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .customer-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .customer-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .customer-name { font-weight: 700; font-size: 15px; color: var(--text-white); }
+    .customer-acc { font-size: 11px; color: var(--text-muted); }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .info-label { color: var(--text-muted); }
+    .info-val { font-weight: 600; color: var(--text-white); }
+    .val-highlight { color: var(--accent-amber); font-weight: 700; font-size: 14px; }
+
+    /* Registered Tools List */
+    .tools-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-element);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .tool-item.active-call {
+      border-color: var(--accent-cyan);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.15), var(--bg-element));
+    }
+
+    .tool-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tool-name { font-weight: 600; color: var(--text-white); font-family: monospace; }
+    .tool-desc { font-size: 10px; color: var(--text-muted); }
+
+    /* Right Column: Transcript */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .transcript-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: flex;
+      min-height: 480px;
+    }
+
+    .call-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background-color: var(--bg-element);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .call-status-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .call-timer {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: var(--bg-card);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .transcript-box {
+      flex: 1;
+      background-color: #070a12;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 400px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 85%;
+    }
+
+    .msg-agent { align-self: flex-start; }
+    .msg-user { align-self: flex-end; }
+
+    .msg-speaker {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .msg-agent .msg-speaker { color: var(--accent-cyan); }
+    .msg-user .msg-speaker { color: var(--accent-purple); text-align: right; }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .msg-agent .msg-bubble {
+      background: #151d2a;
+      border: 1px solid #233149;
+      border-top-left-radius: 2px;
+    }
+
+    .msg-user .msg-bubble {
+      background: linear-gradient(135deg, #4c1d95, #3b0764);
+      border: 1px solid #6d28d9;
+      border-top-right-radius: 2px;
+      color: #f3e8ff;
+    }
+
+    .tool-event-card {
+      align-self: center;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tool-event-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-event-data {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Error Alert Banner */
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #fca5a5;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-banner.active { display: flex; }
+
+    /* Bottom Architecture & System Health Row */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-element);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .arch-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .arch-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      color: var(--accent-cyan);
+    }
+
+    .arch-arrow { color: var(--accent-blue); font-size: 14px; }
+
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .audit-item {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: var(--bg-element);
+      border-radius: 4px;
+    }
+
+    .audit-time { font-family: monospace; color: var(--accent-cyan); }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+      width: 750px;
+      max-width: 90vw;
+      max-height: 80vh;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">K</div>
+        <div>
+          <div class="brand-title">KAPTURE</div>
+          <div class="brand-subtitle">FINANCE AI</div>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item active"><span>📞</span> Voice Agent</li>
+        <li class="nav-item"><span>👤</span> Customers</li>
+        <li class="nav-item"><span>💰</span> Collections</li>
+        <li class="nav-item"><span>📋</span> Dispositions</li>
+        <li class="nav-item"><span>📊</span> Analytics</li>
+        <li class="nav-item" onclick="openVapiConfigModal()"><span>⚙️</span> Vapi Config</li>
+        <li class="nav-item"><span>🟢</span> System Health</li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="env-badge">
+          <div class="pulse-dot"></div>
+          <span>LIVE VOICE DEMO</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
+
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1>Maya — AI Collections Agent</h1>
+          <p>Outbound Collections Operations & Real-Time Voice Interaction</p>
+        </div>
+        <div class="header-actions">
+          <div class="status-pill" id="global-status-pill">
+            <div class="status-indicator" id="status-indicator-dot"></div>
+            <span id="status-text">● Ready to Call</span>
+          </div>
+
+          <button class="btn btn-secondary" onclick="openDocModal('hld')">📄 HLD Doc</button>
+          <button class="btn btn-secondary" onclick="openDocModal('prompt')">📜 System Prompt</button>
+          <button class="btn btn-success" id="btn-start-call" onclick="startRealtimeCall()">🎙 Start Call</button>
+          <button class="btn btn-danger" id="btn-end-call" style="display:none;" onclick="endRealtimeCall()">📞 End Call</button>
+        </div>
+      </header>
+
+      <!-- ALERT BANNER -->
+      <div class="alert-banner" id="error-banner">
+        <span>⚠️</span>
+        <span id="error-banner-text">Microphone access is required for the voice demo. Please allow microphone access and try again.</span>
+      </div>
+
+      <!-- TOP KPI CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card" style="--card-accent: var(--accent-blue);">
+          <span class="kpi-label">Voice Agent Mode</span>
+          <span class="kpi-value" id="voice-mode-label">Real-Time Voice</span>
+          <span class="kpi-sub">Bi-directional Speech + Webhook</span>
+        </div>
+        <div class="kpi-card" style="--card-accent: var(--accent-emerald);">
+          <span class="kpi-label">PTP Agreement Target</span>
+          <span class="kpi-value">₹8,499</span>
+          <span class="kpi-sub">Personal Loan (12 DPD)</span>
+        </div>
+        <div class="kpi-card" style="--card-accent: var(--accent-purple);">
+          <span class="kpi-label">Security Guardrail</span>
+          <span class="kpi-value">Enforced</span>
+          <span class="kpi-sub">Zero debt disclosure pre-auth</span>
+        </div>
+      </section>
+
+      <!-- DASHBOARD MAIN GRID -->
+      <div class="dashboard-grid">
+
+        <!-- LEFT COLUMN: Customer Info & Tools -->
+        <div class="left-column">
+          
+          <!-- Customer Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">👤 Target Customer Context</span>
+              <span style="font-size: 11px; color: var(--accent-cyan); font-weight:600;">MOCK RECORD</span>
+            </div>
+            
+            <div class="customer-card">
+              <div class="customer-header">
+                <div class="customer-avatar">RS</div>
+                <div>
+                  <div class="customer-name">Rahul Sharma</div>
+                  <div class="customer-acc">Account ID: ACC-88392</div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">Loan Facility</span>
+                <span class="info-val">Personal Loan</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Overdue EMI</span>
+                <span class="info-val val-highlight">₹8,499</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Days Past Due</span>
+                <span class="info-val" style="color: var(--accent-amber);">12 Days (DPD)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Valid Auth Code</span>
+                <span class="info-val" style="font-family: monospace;">1234 or 1995</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Auth State</span>
+                <span class="info-val" style="color: var(--accent-red);" id="auth-state-val">UNAUTHENTICATED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tools Panel -->
+          <div class="panel" style="flex: 1;">
+            <div class="panel-header">
+              <span class="panel-title">⚡ Registered Vapi Tools (5)</span>
+            </div>
+
+            <div class="tools-list">
+              <div class="tool-item" id="tool-verify">
+                <span class="tool-icon">✓</span>
+                <div>
+                  <div class="tool-name">verify_customer</div>
+                  <div class="tool-desc">Auth check (code: string)</div>
+                </div>
+              </div>
+              <div class="tool-item" id="tool-ptp">
+                <span class="tool-icon">✓</span>
+                <div>
+                  <div class="tool-name">log_promise_to_pay</div>
+                  <div class="tool-desc">Log PTP date & amount</div>
+                </div>
+              </div>
+              <div class="tool-item" id="tool-link">
+                <span class="tool-icon">✓</span>
+                <div>
+                  <div class="tool-name">send_payment_link</div>
+                  <div class="tool-desc">Dispatch SMS payment link</div>
+                </div>
+              </div>
+              <div class="tool-item" id="tool-escalate">
+                <span class="tool-icon">✓</span>
+                <div>
+                  <div class="tool-name">escalate_to_agent</div>
+                  <div class="tool-desc">Escalate to human specialist</div>
+                </div>
+              </div>
+              <div class="tool-item" id="tool-disp">
+                <span class="tool-icon">✓</span>
+                <div>
+                  <div class="tool-name">mark_disposition</div>
+                  <div class="tool-desc">Log final CRM outcome</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Live Call Transcript & Audio controls -->
+        <div class="right-column">
+          
+          <div class="panel transcript-panel">
+            
+            <!-- Call Control Bar -->
+            <div class="call-bar">
+              <div class="call-status-box">
+                <span style="color: var(--accent-emerald);" id="call-dot">●</span>
+                <span id="call-state-text" style="font-weight:600; font-size:13px;">Ready for Call</span>
+                <span class="call-timer" id="call-timer-text">00:00</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-secondary" onclick="toggleMute()" id="btn-mute">🔊 Audio On</button>
+                <button class="btn btn-secondary" onclick="resetCallSession()">🔄 Reset</button>
+              </div>
+            </div>
+
+            <!-- Real-Time Transcript Box -->
+            <div class="transcript-box" id="transcript-box">
+              <div style="text-align: center; color: var(--text-dim); padding: 50px 20px; font-size: 13px;">
+                Click <b>"🎙 Start Call"</b> to begin real-time voice conversation.<br>
+                Your browser will request microphone permission. Speak into your microphone when prompt starts.
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Architecture & System Health Row -->
+          <div class="bottom-row">
+            
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">📐 Telephony Pipeline</span>
+              </div>
+              <div class="arch-flow">
+                <div class="arch-node">
+                  <div class="arch-icon">📞</div>
+                  <span>Phone / Mic</span>
+                </div>
+                <span class="arch-arrow">➔</span>
+                <div class="arch-node">
+                  <div class="arch-icon">🎙️</div>
+                  <span>Vapi / STT</span>
+                </div>
+                <span class="arch-arrow">➔</span>
+                <div class="arch-node">
+                  <div class="arch-icon">🤖</div>
+                  <span>LLM</span>
+                </div>
+                <span class="arch-arrow">➔</span>
+                <div class="arch-node">
+                  <div class="arch-icon">⚡</div>
+                  <span>Webhook</span>
+                </div>
+                <span class="arch-arrow">➔</span>
+                <div class="arch-node">
+                  <div class="arch-icon">💾</div>
+                  <span>CRM</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">🟢 System Health & Audit</span>
+                <span style="font-size:11px; color: var(--accent-emerald);" id="health-status-text">Webhook: Healthy</span>
+              </div>
+              <div class="audit-list" id="audit-list">
+                <div class="audit-item">
+                  <span class="audit-time">System</span>
+                  <span>Mock Webhook Listener active on Express server</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- DOCUMENTATION VIEWER MODAL -->
+  <div class="modal-overlay" id="doc-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="doc-modal-title">Project Documentation</span>
+        <button class="modal-close" onclick="closeDocModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="doc-modal-content">Loading...</div>
+    </div>
+  </div>
+
+  <!-- VAPI CONFIGURATION MODAL -->
+  <div class="modal-overlay" id="vapi-modal">
+    <div class="modal-box" style="width: 500px;">
+      <div class="modal-header">
+        <span class="modal-title">⚙️ Vapi Dashboard Configuration</span>
+        <button class="modal-close" onclick="closeVapiConfigModal()">&times;</button>
+      </div>
+      <div style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <p style="font-size: 12px; color: var(--text-muted);">
+          Enter your Vapi Public Key and Assistant ID if you wish to connect directly to your live Vapi WebRTC Assistant instance.
+        </p>
+        <div>
+          <label style="font-size: 12px; font-weight:600; color: var(--text-white);">Vapi Public Key</label>
+          <input type="text" id="vapi-public-key" placeholder="e.g. 5d... or pk_..." style="width:100%; padding:10px; margin-top:4px; background:var(--bg-element); border:1px solid var(--border-color); border-radius:6px; color:#fff; font-family:monospace;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight:600; color: var(--text-white);">Vapi Assistant ID</label>
+          <input type="text" id="vapi-assistant-id" placeholder="e.g. 1a2b3c4d-..." style="width:100%; padding:10px; margin-top:4px; background:var(--bg-element); border:1px solid var(--border-color); border-radius:6px; color:#fff; font-family:monospace;">
+        </div>
+        <button class="btn btn-primary" onclick="saveVapiConfig()">Save & Use Vapi WebRTC</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL-TIME VOICE & VOICE AI SCRIPT ENGINE -->
+  <script>
+    let isCallActive = false;
+    let isMuted = false;
+    let currentAuthState = 'INIT'; // INIT -> AUTH_PENDING -> AUTHENTICATED -> NEGOTIATION -> CALL_ENDED
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    let vapiInstance = null;
+    let recognition = null;
+    let isMicGranted = false;
+
+    // Load Vapi credentials if saved in localStorage
+    let vapiPublicKey = localStorage.getItem('vapi_public_key') || '';
+    let vapiAssistantId = localStorage.getItem('vapi_assistant_id') || '';
+
+    function openVapiConfigModal() {
+      document.getElementById('vapi-public-key').value = vapiPublicKey;
+      document.getElementById('vapi-assistant-id').value = vapiAssistantId;
+      document.getElementById('vapi-modal').classList.add('active');
+    }
+
+    function closeVapiConfigModal() {
+      document.getElementById('vapi-modal').classList.remove('active');
+    }
+
+    function saveVapiConfig() {
+      vapiPublicKey = document.getElementById('vapi-public-key').value.trim();
+      vapiAssistantId = document.getElementById('vapi-assistant-id').value.trim();
+      localStorage.setItem('vapi_public_key', vapiPublicKey);
+      localStorage.setItem('vapi_assistant_id', vapiAssistantId);
+      closeVapiConfigModal();
+      addAuditLog('Vapi configuration updated');
+    }
+
+    function openDocModal(docType) {
+      document.getElementById('doc-modal').classList.add('active');
+      document.getElementById('doc-modal-title').innerText = `Document: ${docType.toUpperCase()}`;
+      document.getElementById('doc-modal-content').innerText = 'Fetching document from server...';
+
+      fetch(`/api/doc/${docType}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('doc-modal-content').innerText = data.content || 'Document empty';
+        })
+        .catch(err => {
+          document.getElementById('doc-modal-content').innerText = 'Error loading document: ' + err.message;
+        });
+    }
+
+    function closeDocModal() {
+      document.getElementById('doc-modal').classList.remove('active');
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('error-banner');
+      document.getElementById('error-banner-text').innerText = msg;
+      b.classList.add('active');
+    }
+
+    function hideError() {
+      document.getElementById('error-banner').classList.remove('active');
+    }
+
+    function addAuditLog(text) {
+      const list = document.getElementById('audit-list');
+      const time = new Date().toLocaleTimeString();
+      const item = document.createElement('div');
+      item.className = 'audit-item';
+      item.innerHTML = `<span class="audit-time">${time}</span><span>${text}</span>`;
+      list.insertBefore(item, list.firstChild);
+    }
+
+    function updateCallStateUI(stateText, statusDotColor = 'var(--accent-emerald)') {
+      document.getElementById('call-state-text').innerText = stateText;
+      document.getElementById('status-text').innerText = stateText;
+      document.getElementById('call-dot').style.color = statusDotColor;
+      document.getElementById('status-indicator-dot').style.backgroundColor = statusDotColor;
+    }
+
+    function startTimer() {
+      secondsElapsed = 0;
+      document.getElementById('call-timer-text').innerText = '00:00';
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const m = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const s = String(secondsElapsed % 60).padStart(2, '0');
+        document.getElementById('call-timer-text').innerText = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btn-mute').innerText = isMuted ? '🔇 Audio Off' : '🔊 Audio On';
+      if (isMuted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function addMessageToTranscript(speaker, role, text) {
+      const box = document.getElementById('transcript-box');
+      
+      // If default intro notice is shown, clear it
+      if (box.children.length === 1 && box.children[0].innerText.includes('Click')) {
+        box.innerHTML = '';
+      }
+
+      const msgRow = document.createElement('div');
+      msgRow.className = `msg-row msg-${role}`;
+      msgRow.innerHTML = `
+        <div class="msg-speaker">${role === 'agent' ? '🤖 Maya (AI Voice)' : '👤 You (Rahul Sharma)'}</div>
+        <div class="msg-bubble">${text}</div>
+      `;
+      box.appendChild(msgRow);
+      box.scrollTop = box.scrollHeight;
+
+      if (role === 'agent' && !isMuted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.pitch = 1.1;
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function addToolCardToTranscript(name, data) {
+      const box = document.getElementById('transcript-box');
+      const toolCard = document.createElement('div');
+      toolCard.className = 'tool-event-card';
+      toolCard.innerHTML = `
+        <div class="tool-event-title">
+          <span>✓</span> ${name} Executed
+        </div>
+        <div class="tool-event-data">${data}</div>
+      `;
+      box.appendChild(toolCard);
+      box.scrollTop = box.scrollHeight;
+
+      const toolElMap = {
+        'verify_customer': 'tool-verify',
+        'log_promise_to_pay': 'tool-ptp',
+        'send_payment_link': 'tool-link',
+        'escalate_to_agent': 'tool-escalate',
+        'mark_disposition': 'tool-disp'
+      };
+      if (toolElMap[name]) {
+        document.getElementById(toolElMap[name])?.classList.add('active-call');
+      }
+      addAuditLog(`Tool executed: ${name}`);
+    }
+
+    /**
+     * Execute Tool Endpoint on Express Webhook Server
+     */
+    async function executeWebhookTool(toolName, payloadArgs) {
+      try {
+        const response = await fetch('/webhook', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: toolName,
+            arguments: payloadArgs
+          })
+        });
+        const data = await response.json();
+        return data;
+      } catch (err) {
+        console.error('Webhook execution error:', err);
+        return { error: true, message: err.message };
+      }
+    }
+
+    /**
+     * MAIN REAL-TIME VOICE AGENT LOGIC
+     */
+    async function startRealtimeCall() {
+      hideError();
+      updateCallStateUI('Requesting Microphone Access...', 'var(--accent-amber)');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        isMicGranted = true;
+        addAuditLog('Microphone permission granted by user');
+      } catch (err) {
+        showError('Microphone access is required for the voice demo. Please allow microphone access and try again.');
+        updateCallStateUI('Microphone Access Denied', 'var(--accent-red)');
+        addAuditLog('Microphone permission denied');
+        return;
+      }
+
+      isCallActive = true;
+      document.getElementById('btn-start-call').style.display = 'none';
+      document.getElementById('btn-end-call').style.display = 'inline-flex';
+      startTimer();
+
+      // If user configured Vapi credentials, start native Vapi WebRTC session
+      if (vapiPublicKey && vapiAssistantId && typeof Vapi !== 'undefined') {
+        updateCallStateUI('Connecting to Vapi Assistant...', 'var(--accent-cyan)');
+        try {
+          vapiInstance = new Vapi(vapiPublicKey);
+          vapiInstance.start(vapiAssistantId);
+          vapiInstance.on('call-start', () => updateCallStateUI('Vapi Call Active • Listening...', 'var(--accent-emerald)'));
+          vapiInstance.on('speech-start', () => updateCallStateUI('Maya is speaking...', 'var(--accent-cyan)'));
+          vapiInstance.on('speech-end', () => updateCallStateUI('Listening for speech...', 'var(--accent-emerald)'));
+          vapiInstance.on('message', (msg) => {
+            if (msg.type === 'transcript' && msg.transcript) {
+              addMessageToTranscript(msg.role === 'assistant' ? 'Maya' : 'You', msg.role === 'assistant' ? 'agent' : 'user', msg.transcript);
+            }
+          });
+          vapiInstance.on('call-end', () => endRealtimeCall());
+          return;
+        } catch (e) {
+          console.warn('Vapi WebRTC init failed, falling back to Browser Voice AI Engine:', e);
+        }
+      }
+
+      // Browser Real-Time Voice Engine Execution
+      currentAuthState = 'INIT';
+      document.getElementById('auth-state-val').innerText = 'UNAUTHENTICATED';
+      document.getElementById('auth-state-val').style.color = 'var(--accent-red)';
+      document.querySelectorAll('.tool-item').forEach(el => el.classList.remove('active-call'));
+
+      updateCallStateUI('Microphone Connected • Call Active', 'var(--accent-emerald)');
+      
+      // Initial Greeting by Maya
+      setTimeout(() => {
+        currentAuthState = 'AUTH_PENDING';
+        addMessageToTranscript('Maya', 'agent', 'Hello, this is Maya calling from Kapture Finance. Am I speaking with Rahul Sharma?');
+        startSpeechRecognition();
+      }, 600);
+    }
+
+    /**
+     * Speech Recognition Input Handler
+     */
+    function startSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        addAuditLog('SpeechRecognition API not available in browser. Speech input active via input trigger.');
+        return;
+      }
+
+      if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = () => {
+        updateCallStateUI('Listening to Microphone...', 'var(--accent-emerald)');
+      };
+
+      recognition.onresult = async (event) => {
+        const lastIndex = event.results.length - 1;
+        const spokenText = event.results[lastIndex][0].transcript.trim();
+        if (!spokenText) return;
+
+        addMessageToTranscript('Rahul Sharma', 'user', spokenText);
+        processUserSpeechIntent(spokenText);
+      };
+
+      recognition.onerror = (event) => {
+        console.warn('SpeechRecognition error:', event.error);
+      };
+
+      recognition.onend = () => {
+        if (isCallActive && currentAuthState !== 'CALL_ENDED') {
+          try { recognition.start(); } catch(e) {}
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        console.error('Failed to start recognition:', e);
+      }
+    }
+
+    /**
+     * Process Intent & State Engine based on vapi/system_prompt.txt
+     */
+    async function processUserSpeechIntent(speechText) {
+      const lower = speechText.toLowerCase();
+
+      // State 1: AUTH_PENDING (Waiting for verification code or confirmation)
+      if (currentAuthState === 'AUTH_PENDING') {
+        const digitsMatch = speechText.match(/\d{4}/) || lower.match(/1234|1995/);
+
+        if (lower.includes('yes') || lower.includes('speaking') || lower.includes('rahul') || lower.includes('haan')) {
+          if (!digitsMatch) {
+            setTimeout(() => {
+              addMessageToTranscript('Maya', 'agent', 'For security and privacy, could you please confirm the last 4 digits of your PAN or your year of birth?');
+            }, 800);
+            return;
+          }
+        }
+
+        if (digitsMatch) {
+          const code = digitsMatch[0] || '1234';
+          updateCallStateUI('Executing Tool: verify_customer...', 'var(--accent-purple)');
+          
+          const result = await executeWebhookTool('verify_customer', { code });
+          
+          if (result.verified) {
+            currentAuthState = 'AUTHENTICATED';
+            document.getElementById('auth-state-val').innerText = 'VERIFIED';
+            document.getElementById('auth-state-val').style.color = 'var(--accent-emerald)';
+
+            addToolCardToTranscript('verify_customer', `code: "${code}" ➔ verified: true (Rahul Sharma)`);
+
+            setTimeout(() => {
+              currentAuthState = 'NEGOTIATION';
+              addMessageToTranscript(
+                'Maya', 
+                'agent', 
+                'Thank you for verifying, Rahul. I am calling regarding your Personal Loan account (ACC-88392). An EMI payment of ₹8,499 was due 12 days ago. Will you be able to make the payment today?'
+              );
+              updateCallStateUI('Microphone Connected • Listening...', 'var(--accent-emerald)');
+            }, 1000);
+          } else {
+            addToolCardToTranscript('verify_customer', `code: "${code}" ➔ verified: false`);
+            setTimeout(() => {
+              addMessageToTranscript('Maya', 'agent', 'I am sorry, that code did not match our records. Could you please re-confirm the last 4 digits of your PAN or Year of Birth?');
+              updateCallStateUI('Microphone Connected • Listening...', 'var(--accent-emerald)');
+            }, 800);
+          }
+          return;
+        }
+
+        // If pre-auth question asked
+        if (lower.includes('why') || lower.includes('how much') || lower.includes('what is this')) {
+          setTimeout(() => {
+            addMessageToTranscript('Maya', 'agent', 'For security and privacy purposes, I need to verify your identity first before sharing any account details. Could you please confirm the last 4 digits of your PAN or your Year of Birth?');
+          }, 800);
+          return;
+        }
+      }
+
+      // State 2: NEGOTIATION (After Authentication)
+      if (currentAuthState === 'NEGOTIATION') {
+
+        // Check for Already Paid
+        if (lower.includes('already paid') || lower.includes('paid yesterday') || lower.includes('upi') || lower.includes('google pay') || lower.includes('paytm')) {
+          updateCallStateUI('Executing Tool: mark_disposition...', 'var(--accent-purple)');
+          
+          const dispRes = await executeWebhookTool('mark_disposition', {
+            disposition: 'ALREADY_PAID',
+            notes: `Customer claims paid via UPI/NEFT (${speechText})`
+          });
+
+          addToolCardToTranscript('mark_disposition', `Disposition: ALREADY_PAID ➔ Verification Pending in CRM`);
+
+          setTimeout(() => {
+            addMessageToTranscript(
+              'Maya', 
+              'agent', 
+              'Thank you for letting me know, Rahul. Our accounts team will verify the payment within 24 hours. No further action is required from your end right now. Have a nice day!'
+            );
+            currentAuthState = 'CALL_ENDED';
+            updateCallStateUI('Call Completed & Disposed', 'var(--accent-cyan)');
+            stopTimer();
+          }, 1000);
+          return;
+        }
+
+        // Check for Promise to Pay (PTP)
+        if (lower.includes('friday') || lower.includes('today') || lower.includes('tomorrow') || lower.includes('pay') || lower.includes('yes') || lower.includes('25th')) {
+          const promisedDate = lower.includes('friday') ? 'Friday' : (lower.includes('today') ? 'Today' : 'Upcoming Date');
+
+          updateCallStateUI('Executing Tool: log_promise_to_pay...', 'var(--accent-purple)');
+          
+          const ptpRes = await executeWebhookTool('log_promise_to_pay', { ptp_date: promisedDate, ptp_amount: 8499 });
+          addToolCardToTranscript('log_promise_to_pay', `PTP Amount: ₹8,499 | Promised Date: ${promisedDate} (ID: ${ptpRes.confirmation_id || 'PTP-102'})`);
+
+          const linkRes = await executeWebhookTool('send_payment_link', { channel: 'SMS' });
+          addToolCardToTranscript('send_payment_link', `Channel: SMS ➔ Link sent to registered mobile`);
+
+          const dispRes = await executeWebhookTool('mark_disposition', { disposition: 'PTP_AGREED', notes: `Promised payment on ${promisedDate}` });
+          addToolCardToTranscript('mark_disposition', `Disposition: PTP_AGREED ➔ Saved in CRM`);
+
+          setTimeout(() => {
+            addMessageToTranscript(
+              'Maya', 
+              'agent', 
+              `Thank you, Rahul. I have registered your promise to pay ₹8,499 for ${promisedDate} and sent a secure SMS payment link to your registered mobile number. Have a wonderful day!`
+            );
+            currentAuthState = 'CALL_ENDED';
+            updateCallStateUI('Call Completed & Disposed', 'var(--accent-cyan)');
+            stopTimer();
+          }, 1200);
+          return;
+        }
+
+        // Check for Do Not Call (DNC)
+        if (lower.includes('don\'t call') || lower.includes('stop calling') || lower.includes('remove my number')) {
+          updateCallStateUI('Executing Tool: mark_disposition...', 'var(--accent-purple)');
+          await executeWebhookTool('mark_disposition', { disposition: 'DNC_REQUESTED', notes: 'DNC requested by customer' });
+          addToolCardToTranscript('mark_disposition', 'Disposition: DNC_REQUESTED ➔ Added to DNC List');
+
+          setTimeout(() => {
+            addMessageToTranscript('Maya', 'agent', 'Understood, Rahul. I have registered your number on our Do Not Call list immediately. Have a good day.');
+            currentAuthState = 'CALL_ENDED';
+            updateCallStateUI('Call Completed & Disposed', 'var(--accent-cyan)');
+            stopTimer();
+          }, 1000);
+          return;
+        }
+      }
+    }
+
+    function endRealtimeCall() {
+      isCallActive = false;
+      stopTimer();
+
+      if (vapiInstance) {
+        try { vapiInstance.stop(); } catch(e) {}
+      }
+
+      if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      document.getElementById('btn-start-call').style.display = 'inline-flex';
+      document.getElementById('btn-end-call').style.display = 'none';
+
+      updateCallStateUI('Call Ended', 'var(--text-dim)');
+      addAuditLog('Call session ended');
+    }
+
+    function resetCallSession() {
+      endRealtimeCall();
+      currentAuthState = 'INIT';
+      document.getElementById('call-timer-text').innerText = '00:00';
+      document.getElementById('auth-state-val').innerText = 'UNAUTHENTICATED';
+      document.getElementById('auth-state-val').style.color = 'var(--accent-red)';
+      document.querySelectorAll('.tool-item').forEach(el => el.classList.remove('active-call'));
+
+      document.getElementById('transcript-box').innerHTML = `
+        <div style="text-align: center; color: var(--text-dim); padding: 50px 20px; font-size: 13px;">
+          Click <b>"🎙 Start Call"</b> to begin real-time voice conversation.<br>
+          Your browser will request microphone permission. Speak into your microphone when prompt starts.
+        </div>
+      `;
+
+      fetch('/api/reset-demo', { method: 'POST' });
+      addAuditLog('Call session reset');
+    }
+
+    function checkServerHealth() {
+      fetch('/health')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('health-status-text').innerText = `Webhook: ${data.status.toUpperCase()}`;
+        })
+        .catch(() => {
+          document.getElementById('health-status-text').innerText = 'Webhook: Offline';
+          document.getElementById('health-status-text').style.color = 'var(--accent-red)';
+        });
+    }
+
+    checkServerHealth();
+    setInterval(checkServerHealth, 10000);
+  </script>
+</body>
+</html>
